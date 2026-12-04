@@ -1,5 +1,6 @@
 <template>
   <div>
+    <Breadcrumbs v-if="pageData" :items="breadcrumbItems" />
     <ContentRenderer v-if="pageData" :value="pageData" />
     <PageSection v-else>
       <div class="my-[150px]">
@@ -83,31 +84,36 @@ function normalizeSchema(input) {
 
 // Sections that have their own listing page and appear as the middle breadcrumb level
 const breadcrumbSections = {
-  blog: 'Blog',
-  realizacje: 'Realizacje',
-  'case-studies': 'Case Studies',
+  blog: { name: 'Blog', path: '/blog/' },
+  realizacje: { name: 'Realizacje', path: '/realizacje/' },
+  'case-studies': { name: 'Case Studies', path: '/case-studies/' },
+  uslugi: { name: 'Usługi', path: '/#uslugi' },
+  services: { name: 'Services', path: '/#services' },
 };
 
 const isPL = props.globalSettings?.general?.lang === 'PL';
 
-function buildBreadcrumb() {
+// Shared by the visible breadcrumbs and the BreadcrumbList JSON-LD
+const breadcrumbItems = computed(() => {
+  if (!pageData.value) return [];
   const segments = routeClean.split('/').filter(Boolean);
-  if (segments.length === 0) return null;
+  if (segments.length === 0) return [];
 
-  const items = [
-    { name: isPL ? 'Strona główna' : 'Home', item: siteConfig.url + '/' },
-  ];
+  const items = [{ name: isPL ? 'Strona główna' : 'Home', path: '/' }];
 
-  if (segments.length > 1 && breadcrumbSections[segments[0]]) {
-    items.push({
-      name: breadcrumbSections[segments[0]],
-      item: siteConfig.url + '/' + segments[0] + '/',
-    });
-  }
+  const section = breadcrumbSections[segments[0]];
+  if (segments.length > 1 && section) items.push(section);
 
   const pageName = pageData.value.breadcrumb
     || headData.value.title.replace(/\s+[|-]\s+Webo(\.pl)?\s*$/i, '');
-  items.push({ name: pageName, item: canonical.value });
+  items.push({ name: pageName, path: route.path });
+
+  return items;
+});
+
+function buildBreadcrumb() {
+  const items = breadcrumbItems.value;
+  if (items.length === 0) return null;
 
   return {
     '@type': 'BreadcrumbList',
@@ -115,7 +121,9 @@ function buildBreadcrumb() {
       '@type': 'ListItem',
       position: index + 1,
       name: entry.name,
-      item: entry.item,
+      item: index === items.length - 1
+        ? canonical.value
+        : siteConfig.url + entry.path,
     })),
   };
 }
