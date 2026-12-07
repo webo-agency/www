@@ -89,6 +89,8 @@ const breadcrumbSections = {
   'case-studies': { name: 'Case Studies', path: '/case-studies/' },
   uslugi: { name: 'Usługi', path: '/#uslugi' },
   services: { name: 'Services', path: '/#services' },
+  'o-nas': { name: 'O nas', path: '/o-nas/' },
+  'about-us': { name: 'About us', path: '/about-us/' },
 };
 
 const isPL = props.globalSettings?.general?.lang === 'PL';
